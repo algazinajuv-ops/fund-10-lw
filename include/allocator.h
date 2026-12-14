@@ -1,6 +1,5 @@
 #ifndef ALLOCATOR_H
 #define ALLOCATOR_H
-
 #include <stddef.h>
 
 typedef enum allocator_fit_mode {
@@ -24,23 +23,6 @@ typedef enum allocator_block_state {
 
 typedef void *allocator_context;
 typedef void *allocator_block;
-typedef struct Block {
-    size_t size;
-    struct Block *next;
-    allocator_context owner;
-} Block;
-
-typedef struct Allocator {
-    allocator_context parent;
-
-    allocate_implementation allocate;
-    deallocate_implementation deallocate;
-
-    size_t available_size;
-    allocator_fit_mode fit_mode;
-
-    Block *head;
-} Allocator;
 
 int allocator_init(
     allocator_context init_context,
@@ -50,5 +32,35 @@ int allocator_init(
     size_t available_space_size,
     allocator_fit_mode initial_fit_mode
 );
+
+int allocator_deinit(allocator_context *to_deinit);
+
+int allocator_malloc(
+    allocator_context context,
+    size_t block_size,
+    allocator_block *result_target
+);
+
+int allocator_free(
+    allocator_context context,
+    allocator_block *to_deallocate
+);
+
+int allocator_dump(
+    allocator_context const custom_manager,
+    void (*block_dump_callback)(
+        allocator_context const custom_manager,
+        void const *block_local_address_shift,
+        size_t block_size,
+        allocator_block_state block_state
+    )
+);
+
+int allocator_set_fit_mode(
+    allocator_context target,
+    allocator_fit_mode to_set
+);
+
+void allocator_print_memory(allocator_context context);
 
 #endif

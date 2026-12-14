@@ -1,0 +1,10 @@
+add 1 Ivan Ivanov 105
+add 2 Anna Petrova 102
+add 3 Petr Sidorov 101
+add 4 Maria Abramova 102
+add 5 Olga Smirnova 103
+add 6 Alex Volkov 101
+remove 3
+add 7 Elena Orlova 102
+add 8 Maxim Kozlov 105
+remove 5
