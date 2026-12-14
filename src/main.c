@@ -6,9 +6,7 @@
 #include <stdint.h>
 #include <errno.h>
 #define MAX_BLOCKS 100
-
-
-
+ 
 static int parse_mode(
     const char *str,
     allocator_fit_mode *mode
@@ -25,10 +23,7 @@ static int parse_mode(
 
     return 0;
 }
-
-
-
-
+ 
 static int parse_size(const char *str, size_t *size) {
     char *end;
 
@@ -48,9 +43,7 @@ static int parse_size(const char *str, size_t *size) {
 
     return 0;
 }
-
-
-
+ 
 static void print_block(
     allocator_context const manager,
     void const *address,
@@ -63,13 +56,10 @@ static void print_block(
            (size_t)(uintptr_t)address,
            size,
            state == ALLOCATOR_BLOCK_STATE_OCCUPIED
-               ? "OCCUPIED"
-               : "FREE");
+               ? "occupied"
+               : "free");
 }
-
-
-
-
+ 
 static int process_file(
     LinkedList *list,
     const char *filename
@@ -77,7 +67,7 @@ static int process_file(
     FILE *file = fopen(filename, "r");
 
     if (file == NULL) {
-        printf("Cannot open file: %s\n", filename);
+        printf("cannot open file: %s\n", filename);
         return -1;
     }
 
@@ -97,7 +87,7 @@ static int process_file(
         ) == 4) {
 
             if (list_add(list, student) != 0) {
-                printf("Cannot add student %u\n",
+                printf("cannot add student %u\n",
                        student.id);
                 fclose(file);
                 return -1;
@@ -116,8 +106,7 @@ static int process_file(
 
     return result;
 }
-
-
+ 
 static int run_demo(
     allocator_context manager,
     const char *filename
@@ -135,14 +124,14 @@ static int run_demo(
 
     if (allocator_malloc(
         manager,
-        sizeof("It works!"),
+        sizeof("it works!"),
         &text
     ) != 0) {
-        printf("Cannot allocate string\n");
+        printf("cannot allocate string\n");
         goto cleanup;
     }
 
-    strcpy(text, "It works!");
+    strcpy(text, "it works!");
 
     printf("%s\n", (char *)text);
 
@@ -159,7 +148,7 @@ static int run_demo(
         25 * sizeof(int),
         &numbers
     ) != 0) {
-        printf("Cannot allocate array\n");
+        printf("cannot allocate array\n");
         goto cleanup;
     }
 
@@ -167,7 +156,7 @@ static int run_demo(
 
     int *array = numbers;
 
-    printf("Prime numbers:\n");
+    printf("prime numbers:\n");
 
     for (int i = 0; i < 25; i++) {
         printf("%d ", array[i]);
@@ -181,7 +170,7 @@ static int run_demo(
 
     list_print(&list);
 
-    printf("\nRequired allocator dump:\n");
+    printf("\nrequired allocator dump:\n");
 
     allocator_dump(manager, print_block);
 
@@ -201,29 +190,25 @@ cleanup:
         allocator_free(manager, &numbers);
     }
 
-    printf("\nMemory after cleanup:\n");
+    printf("\nmemory after cleanup:\n");
 
     allocator_print_memory(manager);
 
     return result;
 }
-
-
-
-
+ 
 static void print_menu(void) {
-    printf("\n         ALLOCATOR CLI \n");
-    printf("1. Allocate memory\n");
-    printf("2. Free memory\n");
-    printf("3. Change fit mode\n");
-    printf("4. Show memory map\n");
-    printf("5. Show allocated blocks\n");
-    printf("0. Exit\n");
+    printf("\n         allocator cli \n");
+    printf("1. allocate memory\n");
+    printf("2. free memory\n");
+    printf("3. change fit mode\n");
+    printf("4. show memory map\n");
+    printf("5. show allocated blocks\n");
+    printf("0. exit\n");
     printf("\n");
-    printf("Command: ");
+    printf("command: ");
 }
-
-
+ 
 static void run_cli(allocator_context manager) {
     allocator_block blocks[MAX_BLOCKS] = {NULL};
     size_t sizes[MAX_BLOCKS] = {0};
@@ -243,7 +228,7 @@ static void run_cli(allocator_context manager) {
         }
 
         if (sscanf(line, "%d", &command) != 1) {
-            printf("Invalid command\n");
+            printf("invalid command\n");
             continue;
         }
 
@@ -252,7 +237,7 @@ static void run_cli(allocator_context manager) {
             case 1: {
                 size_t size;
 
-                printf("Block size: ");
+                printf("block size: ");
 
                 if (!fgets(line, sizeof(line), stdin)) {
                     running = 0;
@@ -262,7 +247,7 @@ static void run_cli(allocator_context manager) {
                 line[strcspn(line, "\r\n")] = '\0';
 
                 if (parse_size(line, &size) != 0) {
-                    printf("Invalid size\n");
+                    printf("invalid size\n");
                     break;
                 }
 
@@ -276,7 +261,7 @@ static void run_cli(allocator_context manager) {
                 }
 
                 if (index == -1) {
-                    printf("Block limit reached\n");
+                    printf("block limit reached\n");
                     break;
                 }
 
@@ -287,10 +272,10 @@ static void run_cli(allocator_context manager) {
                 ) == 0) {
                     sizes[index] = size;
 
-                    printf("Allocated block ID: %d\n",
+                    printf("allocated block id: %d\n",
                            index);
                 } else {
-                    printf("Allocation failed\n");
+                    printf("allocation failed\n");
                 }
 
                 allocator_print_memory(manager);
@@ -301,7 +286,7 @@ static void run_cli(allocator_context manager) {
             case 2: {
                 int id;
 
-                printf("Block ID: ");
+                printf("block id: ");
 
                 if (!fgets(line, sizeof(line), stdin)) {
                     running = 0;
@@ -313,7 +298,7 @@ static void run_cli(allocator_context manager) {
                     id >= MAX_BLOCKS ||
                     blocks[id] == NULL) {
 
-                    printf("Invalid block ID\n");
+                    printf("invalid block id\n");
                     break;
                 }
 
@@ -323,9 +308,9 @@ static void run_cli(allocator_context manager) {
                 ) == 0) {
                     sizes[id] = 0;
 
-                    printf("Block %d freed\n", id);
+                    printf("block %d freed\n", id);
                 } else {
-                    printf("Deallocation failed\n");
+                    printf("deallocation failed\n");
                 }
 
                 allocator_print_memory(manager);
@@ -336,10 +321,10 @@ static void run_cli(allocator_context manager) {
             case 3: {
                 int mode;
 
-                printf("0. FIRST FIT\n");
-                printf("1. BEST FIT\n");
-                printf("2. WORST FIT\n");
-                printf("Mode: ");
+                printf("0. first fit\n");
+                printf("1. best fit\n");
+                printf("2. worst fit\n");
+                printf("mode: ");
 
                 if (!fgets(line, sizeof(line), stdin)) {
                     running = 0;
@@ -349,7 +334,7 @@ static void run_cli(allocator_context manager) {
                 if (sscanf(line, "%d", &mode) != 1 ||
                     mode < 0 || mode > 2) {
 
-                    printf("Invalid mode\n");
+                    printf("invalid mode\n");
                     break;
                 }
 
@@ -369,7 +354,7 @@ static void run_cli(allocator_context manager) {
 
             case 5:
                 printf("\n%-8s %-12s %-20s\n",
-                       "ID", "SIZE", "ADDRESS");
+                       "id", "size", "address");
 
                 for (int i = 0; i < MAX_BLOCKS; i++) {
                     if (blocks[i] != NULL) {
@@ -387,7 +372,7 @@ static void run_cli(allocator_context manager) {
                 break;
 
             default:
-                printf("Unknown command\n");
+                printf("unknown command\n");
         }
     }
 
@@ -397,20 +382,18 @@ static void run_cli(allocator_context manager) {
         }
     }
 
-    printf("\nMemory after cleanup:\n");
+    printf("\nmemory after cleanup:\n");
 
     allocator_print_memory(manager);
 }
-
-
-
+ 
 int main(int argc, char *argv[]) {
 
     if (argc != 4) {
-        printf("Usage:\n");
+        printf("usage:\n");
         printf("%s <size> <mode> <file>\n", argv[0]);
         printf("%s <size> <mode> --cli\n", argv[0]);
-        printf("Modes: first, best, worst\n");
+        printf("modes: first, best, worst\n");
 
         return 1;
     }
@@ -418,14 +401,14 @@ int main(int argc, char *argv[]) {
     size_t memory_size;
 
     if (parse_size(argv[1], &memory_size) != 0) {
-        printf("Invalid memory size\n");
+        printf("invalid memory size\n");
         return 1;
     }
 
     allocator_fit_mode mode;
 
     if (parse_mode(argv[2], &mode) != 0) {
-        printf("Invalid fit mode\n");
+        printf("invalid fit mode\n");
         return 1;
     }
 
@@ -439,7 +422,7 @@ int main(int argc, char *argv[]) {
         memory_size,
         mode
     ) != 0) {
-        printf("Allocator initialization failed\n");
+        printf("allocator initialization failed\n");
         return 1;
     }
 

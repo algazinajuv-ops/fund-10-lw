@@ -161,7 +161,6 @@ void list_print(const LinkedList *list) {
 }
 
 
-// Освобождение списка
 
 void list_deinit(LinkedList *list) {
     if (list == NULL) {

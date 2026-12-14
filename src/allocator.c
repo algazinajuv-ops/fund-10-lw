@@ -22,8 +22,7 @@ typedef struct Allocator {
 
     Block *head;
 } Allocator;
-
-
+ 
 static size_t align_up(size_t size, size_t alignment) {
     size_t remain = size % alignment;
 
@@ -67,8 +66,7 @@ static int is_valid_mode(allocator_fit_mode mode) {
            mode == ALLOCATOR_FIT_MODE_BEST ||
            mode == ALLOCATOR_FIT_MODE_WORST;
 }
-
-
+ 
 int allocator_init(
     allocator_context init_context,
     allocator_context *to_init,
@@ -125,8 +123,7 @@ int allocator_init(
 
     return 0;
 }
-
-
+ 
 int allocator_deinit(allocator_context *to_deinit) {
     if (to_deinit == NULL || *to_deinit == NULL) {
         return -1;
@@ -144,9 +141,7 @@ int allocator_deinit(allocator_context *to_deinit) {
 
     return 0;
 }
-
-
-
+ 
 int allocator_malloc(
     allocator_context context,
     size_t block_size,
@@ -236,35 +231,28 @@ int allocator_malloc(
         prev = current;
         current = current->next;
     }
-
-
+ 
     if (selected == NULL) {
         return -1;
     }
-
-
+ 
     Block *new_block = (Block *)selected;
 
     new_block->size = block_size;
     new_block->owner = manager;
     new_block->next = selected_next;
-
-
+ 
     if (selected_prev == NULL) {
         manager->head = new_block;
     } else {
         selected_prev->next = new_block;
     }
-
-
+ 
     *result_target = get_block_data(new_block);
 
     return 0;
 }
-
-
-
-
+ 
 int allocator_free(
     allocator_context context,
     allocator_block *to_deallocate
@@ -279,8 +267,7 @@ int allocator_free(
 
     Block *prev = NULL;
     Block *current = manager->head;
-
-
+ 
     while (current != NULL) {
         if (get_block_data(current) == *to_deallocate) {
             break;
@@ -289,8 +276,7 @@ int allocator_free(
         prev = current;
         current = current->next;
     }
-
-
+ 
     if (current == NULL) {
         return -1;
     }
@@ -298,8 +284,7 @@ int allocator_free(
     if (current->owner != manager) {
         return -1;
     }
-
-
+ 
     if (prev == NULL) {
         manager->head = current->next;
     } else {
@@ -310,9 +295,7 @@ int allocator_free(
 
     return 0;
 }
-
-
-
+ 
 int allocator_set_fit_mode(
     allocator_context target,
     allocator_fit_mode to_set
@@ -327,9 +310,7 @@ int allocator_set_fit_mode(
 
     return 0;
 }
-
-
-
+ 
 int allocator_dump(
     allocator_context const custom_manager,
     void (*block_dump_callback)(
@@ -355,8 +336,7 @@ int allocator_dump(
     while (current != NULL) {
         unsigned char *block_start =
             (unsigned char *)current;
-
-
+ 
         if (block_start > cursor) {
             block_dump_callback(
                 custom_manager,
@@ -390,29 +370,26 @@ int allocator_dump(
 
     return 0;
 }
-
-
-
-
+ 
 static const char *get_mode_name(allocator_fit_mode mode) {
     switch (mode) {
         case ALLOCATOR_FIT_MODE_FIRST:
-            return "FIRST FIT";
+            return "first fit";
 
         case ALLOCATOR_FIT_MODE_BEST:
-            return "BEST FIT";
+            return "best fit";
 
         case ALLOCATOR_FIT_MODE_WORST:
-            return "WORST FIT";
+            return "worst fit";
 
         default:
-            return "UNKNOWN";
+            return "unknown";
     }
 }
 
 void allocator_print_memory(allocator_context context) {
     if (context == NULL) {
-        printf("Allocator does not exist\n");
+        printf("allocator does not exist\n");
         return;
     }
 
@@ -431,16 +408,16 @@ void allocator_print_memory(allocator_context context) {
     size_t largest_gap = 0;
     size_t count = 0;
 
-    printf("\n           MEMORY MAP           \n");
-    printf("Mode: %s\n", get_mode_name(manager->fit_mode));
-    printf("Capacity: %zu bytes\n", manager->available_size);
-    printf("Alignment: %zu bytes\n", (size_t)ALIGNMENT);
-    printf("Manager header: %zu bytes\n",
+    printf("\n           memory map           \n");
+    printf("mode: %s\n", get_mode_name(manager->fit_mode));
+    printf("capacity: %zu bytes\n", manager->available_size);
+    printf("alignment: %zu bytes\n", (size_t)ALIGNMENT);
+    printf("manager header: %zu bytes\n",
            get_allocator_header_size());
 
     printf("\n");
     printf("%-10s %-10s %-10s\n",
-           "OFFSET", "SIZE", "STATE");
+           "offset", "size", "state");
     printf("\n");
 
     while (current != NULL) {
@@ -450,7 +427,7 @@ void allocator_print_memory(allocator_context context) {
         size_t gap = (size_t)(block_start - cursor);
 
         if (gap > 0) {
-            printf("%-10zu %-10zu FREE\n",
+            printf("%-10zu %-10zu free\n",
                    (size_t)(cursor - start), gap);
 
             free_size += gap;
@@ -462,10 +439,10 @@ void allocator_print_memory(allocator_context context) {
 
         size_t header = get_block_header_size();
 
-        printf("%-10zu %-10zu HEADER\n",
+        printf("%-10zu %-10zu header\n",
                (size_t)(block_start - start), header);
 
-        printf("%-10zu %-10zu OCCUPIED #%zu\n",
+        printf("%-10zu %-10zu occupied #%zu\n",
                (size_t)(get_block_data(current) - start),
                current->size,
                count + 1);
@@ -475,7 +452,7 @@ void allocator_print_memory(allocator_context context) {
             - current->size;
 
         if (padding > 0) {
-            printf("%-10zu %-10zu PADDING\n",
+            printf("%-10zu %-10zu padding\n",
                    (size_t)(
                        get_block_data(current)
                        + current->size - start
@@ -496,7 +473,7 @@ void allocator_print_memory(allocator_context context) {
     if (cursor < end) {
         size_t gap = (size_t)(end - cursor);
 
-        printf("%-10zu %-10zu FREE\n",
+        printf("%-10zu %-10zu free\n",
                (size_t)(cursor - start), gap);
 
         free_size += gap;
@@ -507,14 +484,14 @@ void allocator_print_memory(allocator_context context) {
     }
 
     printf("\n");
-    printf("Allocated blocks: %zu\n", count);
-    printf("User data:        %zu B\n", occupied_size);
-    printf("Block headers:    %zu B\n", metadata_size);
-    printf("Padding:          %zu B\n", padding_size);
-    printf("Free memory:      %zu B\n", free_size);
-    printf("Largest gap:      %zu B\n", largest_gap);
+    printf("allocated blocks: %zu\n", count);
+    printf("user data:        %zu b\n", occupied_size);
+    printf("block headers:    %zu b\n", metadata_size);
+    printf("padding:          %zu b\n", padding_size);
+    printf("free memory:      %zu b\n", free_size);
+    printf("largest gap:      %zu b\n", largest_gap);
 
-    printf("Accounting:       %zu / %zu B\n",
+    printf("accounting:       %zu / %zu b\n",
            occupied_size + metadata_size +
            padding_size + free_size,
            manager->available_size);
