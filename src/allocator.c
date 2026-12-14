@@ -79,3 +79,21 @@ static unsigned char *get_memory_start(Allocator *manager) {
 static unsigned char *get_memory_end(Allocator *manager) {
     return manager -> available_size+ get_memory_start(manager);
 }
+
+static size_t align_up(size_t size, size_t alignment) {
+    size_t remain = size % alignment;
+    if (remain == 0 ){
+        return size;
+    } else {
+        return size+(alignment-remain);
+    }
+
+}
+
+static size_t get_allocator_header_size(void) {
+    return align_up(sizeof(Allocator), _Alignof(max_align_t));
+}
+
+static size_t get_block_header_size(void) {
+    return align_up(sizeof(Block), _Alignof(max_align_t));
+}
